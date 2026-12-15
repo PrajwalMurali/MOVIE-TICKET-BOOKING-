@@ -1,0 +1,35 @@
+<article class="movie-card">
+  <a href="{% url 'movies:movie_detail' movie.slug %}" class="movie-poster-wrap">
+    {% if movie.poster_url %}
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" loading="lazy"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+      <div class="poster-fallback" style="display: none;">
+        <span>{{ movie.title }}</span>
+        <small style="color: var(--text-secondary); font-weight: 500; margin-top: 0.4rem;">{{ movie.genre }}</small>
+      </div>
+    {% else %}
+      <div class="poster-fallback">
+        <span>{{ movie.title }}</span>
+        <small style="color: var(--text-secondary); font-weight: 500; margin-top: 0.4rem;">{{ movie.genre }}</small>
+      </div>
+    {% endif %}
+    <span class="rating-badge">&#9733; {{ movie.rating }}/10</span>
+    <span class="cert-badge">{{ movie.certification }}</span>
+  </a>
+
+  <div class="movie-card-body">
+    <h3 class="movie-card-title">
+      <a href="{% url 'movies:movie_detail' movie.slug %}">{{ movie.title }}</a>
+    </h3>
+    <div class="movie-card-meta">
+      <span class="tag">{{ movie.genre }}</span>
+      <span class="tag">{{ movie.language }}</span>
+      <span class="tag">{{ movie.formatted_duration }}</span>
+    </div>
+    <div class="movie-card-footer">
+      <a href="{% url 'movies:movie_detail' movie.slug %}" class="btn btn-primary btn-sm" style="flex: 1;">
+        {% if movie.is_now_showing %}Book Tickets{% else %}View Details{% endif %}
+      </a>
+    </div>
+  </div>
+</article>

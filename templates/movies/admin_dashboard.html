@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Admin Console — CineVerse{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Admin Management Console</h1>
+    <p class="section-sub">Manage movies, theaters, showtimes, and monitor bookings across CineVerse.</p>
+  </div>
+  <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+    <a href="{% url 'movies:movie_create' %}" class="btn btn-primary">+ Add Movie</a>
+    <a href="{% url 'movies:theater_create' %}" class="btn btn-secondary">+ Add Theater</a>
+    <a href="{% url 'movies:showtime_create' %}" class="btn btn-secondary">+ Add Showtime</a>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Movies</span>
+    <span class="kpi-value">{{ total_movies }}</span>
+    <span class="kpi-sub">In database catalog</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Theaters &amp; Screens</span>
+    <span class="kpi-value">{{ total_theaters }}</span>
+    <span class="kpi-sub"><a href="{% url 'movies:theater_list' %}" style="color: var(--accent);">Manage Theaters &rarr;</a></span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Showtimes</span>
+    <span class="kpi-value">{{ total_showtimes }}</span>
+    <span class="kpi-sub"><a href="{% url 'movies:showtime_list' %}" style="color: var(--accent);">Manage Showtimes &rarr;</a></span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Box Office Revenue</span>
+    <span class="kpi-value" style="color: var(--emerald);">&#8377;{{ total_revenue|floatformat:0 }}</span>
+    <span class="kpi-sub">{{ total_tickets_sold }} tickets across {{ confirmed_bookings_count }} bookings</span>
+  </div>
+</section>
+
+<!-- Movie Catalog CRUD Table -->
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Movies Catalog (CRUD)</h2>
+    <p class="section-sub">Create, update, or remove movies from the platform.</p>
+  </div>
+  <form method="get" style="display: flex; gap: 0.5rem;">
+    <input type="text" name="q" value="{{ movies_q }}" class="form-input" placeholder="Search movies..." style="width: 220px;">
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Genre</th>
+        <th>Language</th>
+        <th>Rating</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movie in movies %}
+      <tr>
+        <td>
+          <strong><a href="{% url 'movies:movie_detail' movie.slug %}">{{ movie.title }}</a></strong>
+          {% if movie.is_featured %}<span class="tag tag-gold" style="margin-left: 0.35rem;">Featured</span>{% endif %}
+        </td>
+        <td>{{ movie.genre }}</td>
+        <td>{{ movie.language }}</td>
+        <td>&#9733; {{ movie.rating }}</td>
+        <td>
+          {% if movie.is_now_showing %}
+            <span class="tag tag-success">Now Showing</span>
+          {% else %}
+            <span class="tag">Coming Soon</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{% url 'movies:movie_detail' movie.slug %}" class="btn btn-secondary btn-sm">View</a>
+          <a href="{% url 'movies:movie_update' movie.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'movies:movie_delete' movie.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No movies found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Recent Bookings -->
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Recent Customer Bookings</h2>
+    <p class="section-sub">Latest reservations made across all users.</p>
+  </div>
+  <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-outline btn-sm">Manage All Bookings &rarr;</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Customer</th>
+        <th>Movie</th>
+        <th>Seats</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in recent_bookings %}
+      <tr>
+        <td><strong>{{ b.booking_code }}</strong></td>
+        <td>{{ b.customer_name }} <small style="color: var(--text-muted);">({{ b.user.username }})</small></td>
+        <td>{{ b.showtime.movie.title }}</td>
+        <td>{{ b.seat_numbers }}</td>
+        <td>&#8377;{{ b.total_amount }}</td>
+        <td>
+          <span class="tag {% if b.status == 'CONFIRMED' %}tag-success{% else %}tag-danger{% endif %}">
+            {{ b.get_status_display }}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'bookings:booking_detail' b.pk %}" class="btn btn-secondary btn-sm">Inspect</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No bookings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

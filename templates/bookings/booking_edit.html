@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Edit Booking {{ booking.booking_code }} — CineVerse{% endblock %}
+
+{% block content %}
+<div class="section-head" style="margin-top: 1.5rem;">
+  <div>
+    <h1 class="section-title">Modify Booking {{ booking.booking_code }}</h1>
+    <p class="section-sub">
+      {{ showtime.movie.title }} &bull; {{ showtime.theater.name }} &bull; {{ showtime.show_date|date:"d M Y" }} {{ showtime.show_time|time:"h:i A" }}
+    </p>
+  </div>
+  <a href="{% url 'bookings:booking_detail' booking.pk %}" class="btn btn-secondary">Back to Pass</a>
+</div>
+
+<div class="booking-layout">
+  <div class="cinema-hall" data-seat-picker data-ticket-price="{{ showtime.ticket_price }}">
+    <div class="screen-curve"></div>
+    <div class="screen-label">Update Your Seats &bull; Cinema Screen</div>
+
+    <div class="seat-grid">
+      {% for row in seat_rows %}
+        <div class="seat-row">
+          <span class="row-label">{{ row.label }}</span>
+          {% for seat in row.seats %}
+            {% if seat.col == 6 %}
+              <span class="aisle-gap" aria-hidden="true"></span>
+            {% endif %}
+            <button
+              type="button"
+              class="seat-btn {% if seat.is_booked %}booked{% elif seat.is_selected %}selected{% endif %}"
+              data-seat="{{ seat.code }}"
+              {% if seat.is_booked %}disabled{% endif %}
+            >
+              {{ seat.code }}
+            </button>
+          {% endfor %}
+          <span class="row-label">{{ row.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="seat-legend">
+      <span class="legend-item"><span class="legend-dot avail"></span> Available</span>
+      <span class="legend-item"><span class="legend-dot sel"></span> Your Seats</span>
+      <span class="legend-item"><span class="legend-dot sold"></span> Booked by Others</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-bottom: 1rem;">Update Booking Details</h2>
+
+    <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+        <span style="color: var(--text-secondary);">Selected Seats</span>
+        <strong id="summary-seats">{{ booking.seat_numbers }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
+        <span style="color: var(--text-secondary);">Tickets</span>
+        <strong id="summary-count">{{ booking.num_tickets }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding-top: 0.5rem; border-top: 1px solid var(--border);">
+        <span>Updated Total</span>
+        <strong id="summary-total" style="color: var(--emerald);">&#8377;{{ booking.total_amount }}</strong>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+
+      <div style="display: flex; gap: 0.65rem; margin-top: 1rem;">
+        <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+        <a href="{% url 'bookings:booking_detail' booking.pk %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

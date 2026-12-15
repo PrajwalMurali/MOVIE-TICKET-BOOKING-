@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}403 Access Denied — CineVerse{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <div class="card" style="text-align: center; padding: 3rem 2rem;">
+    <div style="font-size: 3.5rem; font-weight: 800; color: var(--accent); font-family: 'Outfit', sans-serif;">403</div>
+    <h1 style="margin-bottom: 0.5rem;">Access Denied</h1>
+    <p style="color: var(--text-secondary); max-width: 460px; margin: 0 auto 1.5rem;">
+      {{ reason|default:"You do not have permission to access this restricted page." }}
+    </p>
+    {% if requested_path %}
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+        Restricted URL: <code>{{ requested_path }}</code>
+      </p>
+    {% endif %}
+    <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+      <a href="{% url 'movies:home' %}" class="btn btn-primary">Return to Home</a>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Sign In</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}E-Ticket {{ booking.booking_code }} — CineVerse{% endblock %}
+
+{% block content %}
+<div class="ticket-pass">
+  <div class="ticket-top">
+    <div>
+      <span class="hero-badge" style="margin-bottom: 0.5rem;">Digital Cinema Pass</span>
+      <h1 style="margin-bottom: 0.25rem; font-size: 1.85rem;">{{ booking.showtime.movie.title }}</h1>
+      <p style="margin: 0; color: var(--text-secondary);">
+        {{ booking.showtime.movie.language }} &bull; {{ booking.showtime.movie.certification }} &bull; {{ booking.showtime.movie.formatted_duration }}
+      </p>
+    </div>
+    <div style="text-align: right;">
+      <div class="ticket-field-label">Booking Code</div>
+      <div style="font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--gold);">
+        {{ booking.booking_code }}
+      </div>
+      <span class="tag {% if booking.status == 'CONFIRMED' %}tag-success{% else %}tag-danger{% endif %}" style="margin-top: 0.35rem;">
+        {{ booking.get_status_display }}
+      </span>
+    </div>
+  </div>
+
+  <div class="ticket-body">
+    <div>
+      <div class="ticket-field-label">Theater &amp; Screen</div>
+      <div class="ticket-field-value">{{ booking.showtime.theater.name }}</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary);">
+        {{ booking.showtime.theater.screen_name }} ({{ booking.showtime.theater.screen_type }}) &bull; {{ booking.showtime.theater.city }}
+      </div>
+    </div>
+
+    <div>
+      <div class="ticket-field-label">Date &amp; Showtime</div>
+      <div class="ticket-field-value">{{ booking.showtime.show_date|date:"l, d M Y" }}</div>
+      <div style="font-size: 0.9rem; color: var(--accent); font-weight: 600;">
+        {{ booking.showtime.show_time|time:"h:i A" }}
+      </div>
+    </div>
+
+    <div>
+      <div class="ticket-field-label">Seat Numbers ({{ booking.num_tickets }} Ticket{{ booking.num_tickets|pluralize }})</div>
+      <div class="ticket-field-value" style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.25rem;">
+        {% for s in booking.seat_list %}
+          <span class="tag tag-gold">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <div class="ticket-field-label">Total Paid</div>
+      <div class="ticket-field-value" style="font-size: 1.3rem; color: var(--emerald);">&#8377;{{ booking.total_amount }}</div>
+    </div>
+
+    <div>
+      <div class="ticket-field-label">Ticket Holder</div>
+      <div class="ticket-field-value">{{ booking.customer_name }}</div>
+      <div style="font-size: 0.85rem; color: var(--text-secondary);">{{ booking.customer_email }}</div>
+    </div>
+
+    <div>
+      <div class="ticket-field-label">Special Requests / Notes</div>
+      <div class="ticket-field-value" style="font-weight: 400; color: var(--text-secondary);">
+        {{ booking.special_requests|default:"None" }}
+      </div>
+    </div>
+  </div>
+
+  <div class="ticket-barcode">
+    <div>
+      <div class="barcode-bars" aria-hidden="true"></div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.3rem;">
+        Present this pass at the theater entry gate &bull; Booked {{ booking.booked_at|date:"d M Y, h:i A" }}
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print Pass</button>
+      <a href="{% url 'bookings:booking_update' booking.pk %}" class="btn btn-outline btn-sm">Edit Booking</a>
+      {% if booking.status == 'CONFIRMED' %}
+        <form action="{% url 'bookings:booking_cancel' booking.pk %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">Cancel Ticket</button>
+        </form>
+      {% endif %}
+      <a href="{% url 'bookings:booking_delete' booking.pk %}" class="btn btn-danger btn-sm">Delete</a>
+    </div>
+  </div>
+</div>
+
+<div style="text-align: center; margin-top: 1rem;">
+  <a href="{% url 'bookings:my_bookings' %}" class="btn btn-secondary">&larr; Back to My Bookings</a>
+</div>
+{% endblock %}

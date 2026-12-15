@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block title %}CineVerse — Book Movie Tickets Online{% endblock %}
+
+{% block content %}
+{% if featured_movie %}
+<section class="hero">
+  {% if featured_movie.backdrop_url %}
+    <div class="hero-bg" style="background-image: url('{{ featured_movie.backdrop_url }}');"></div>
+  {% elif featured_movie.poster_url %}
+    <div class="hero-bg" style="background-image: url('{{ featured_movie.poster_url }}');"></div>
+  {% endif %}
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div>
+      <span class="hero-badge">&#9733; Featured Premiere</span>
+      <h1 class="hero-title">{{ featured_movie.title }}</h1>
+      <div class="hero-meta">
+        <span style="color: var(--gold); font-weight: 700;">&#9733; {{ featured_movie.rating }}/10</span>
+        <span>&bull;</span>
+        <span>{{ featured_movie.genre }}</span>
+        <span>&bull;</span>
+        <span>{{ featured_movie.language }}</span>
+        <span>&bull;</span>
+        <span>{{ featured_movie.formatted_duration }}</span>
+        <span class="tag">{{ featured_movie.certification }}</span>
+      </div>
+      <p class="hero-synopsis">{{ featured_movie.synopsis|truncatewords:34 }}</p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="{% url 'movies:movie_detail' featured_movie.slug %}" class="btn btn-primary btn-lg">
+          Book Tickets Now
+        </a>
+        <a href="{% url 'movies:movie_list' %}" class="btn btn-secondary btn-lg">
+          Explore All Movies
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-poster">
+      {% if featured_movie.poster_url %}
+        <img src="{{ featured_movie.poster_url }}" alt="{{ featured_movie.title }}">
+      {% else %}
+        <div class="poster-fallback">{{ featured_movie.title }}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Live Dashboard Stats -->
+<section class="kpi-grid" aria-label="Cinema Dashboard Overview">
+  <div class="kpi-card">
+    <span class="kpi-label">Now Showing</span>
+    <span class="kpi-value">{{ stats.movies_count }}</span>
+    <span class="kpi-sub">Active movies in theaters</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Partner Screens</span>
+    <span class="kpi-value">{{ stats.theaters_count }}</span>
+    <span class="kpi-sub">IMAX, Dolby Atmos &amp; 4DX</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Open Showtimes</span>
+    <span class="kpi-value">{{ stats.showtimes_count }}</span>
+    <span class="kpi-sub">Live seat maps available</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Confirmed Bookings</span>
+    <span class="kpi-value" style="color: var(--emerald);">{{ stats.bookings_count }}</span>
+    <span class="kpi-sub">Instant e-tickets issued</span>
+  </div>
+</section>
+
+<!-- Quick Search & Filter Bar -->
+<section class="filter-panel">
+  <form action="{% url 'movies:movie_list' %}" method="get" class="filter-grid">
+    <div>
+      <label class="form-label" for="home-search">Search Movies, Directors or Cast</label>
+      <input id="home-search" type="text" name="q" class="form-input" placeholder="Search by title, director, actor...">
+    </div>
+    <div>
+      <label class="form-label" for="home-genre">Genre</label>
+      <select id="home-genre" name="genre" class="form-input">
+        <option value="">All Genres</option>
+        {% for g in genres %}
+          <option value="{{ g }}">{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="home-lang">Language</label>
+      <select id="home-lang" name="language" class="form-input">
+        <option value="">All Languages</option>
+        {% for lang in languages %}
+          <option value="{{ lang }}">{{ lang }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="home-city">City</label>
+      <select id="home-city" name="city" class="form-input">
+        <option value="">All Cities</option>
+        {% for c in cities %}
+          <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Find Shows</button>
+    </div>
+  </form>
+</section>
+
+<!-- Now Showing Grid -->
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Now Showing</h2>
+    <p class="section-sub">Pick a movie and reserve your preferred seats in seconds.</p>
+  </div>
+  <a href="{% url 'movies:movie_list' %}?status=now_showing" class="btn btn-outline btn-sm">View All &rarr;</a>
+</div>
+
+{% if now_showing %}
+  <div class="movie-grid">
+    {% for movie in now_showing %}
+      {% include 'partials/_movie_card.html' with movie=movie %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">No movies are currently listed. Add movies from the Admin Panel.</div>
+{% endif %}
+
+<!-- Upcoming Showtimes Quick Table -->
+{% if upcoming_showtimes %}
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Quick Showtimes</h2>
+    <p class="section-sub">Jump directly into interactive seat selection for upcoming shows.</p>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Movie</th>
+        <th>Theater &amp; City</th>
+        <th>Format</th>
+        <th>Date &amp; Time</th>
+        <th>Price</th>
+        <th>Seats Left</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for st in upcoming_showtimes %}
+      <tr>
+        <td><strong><a href="{% url 'movies:movie_detail' st.movie.slug %}">{{ st.movie.title }}</a></strong></td>
+        <td>{{ st.theater.name }} ({{ st.theater.city }})</td>
+        <td><span class="tag">{{ st.theater.screen_type }}</span></td>
+        <td>{{ st.show_date|date:"D, d M" }} &bull; {{ st.show_time|time:"h:i A" }}</td>
+        <td>&#8377;{{ st.ticket_price }}</td>
+        <td>
+          <span class="tag {% if st.available_seats_count > 10 %}tag-success{% else %}tag-danger{% endif %}">
+            {{ st.available_seats_count }} / {{ st.total_seats }}
+          </span>
+        </td>
+        <td>
+          <a href="{% url 'bookings:select_seats' st.pk %}" class="btn btn-primary btn-sm">Select Seats</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- User's Recent Bookings Widget -->
+{% if user.is_authenticated and user_recent_bookings %}
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Your Recent Tickets</h2>
+    <p class="section-sub">Quick access to your latest e-ticket passes.</p>
+  </div>
+  <a href="{% url 'bookings:my_bookings' %}" class="btn btn-outline btn-sm">All My Bookings &rarr;</a>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Booking Code</th>
+        <th>Movie</th>
+        <th>Showtime</th>
+        <th>Seats</th>
+        <th>Status</th>
+        <th>Ticket</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in user_recent_bookings %}
+      <tr>
+        <td><strong>{{ b.booking_code }}</strong></td>
+        <td>{{ b.showtime.movie.title }}</td>
+        <td>{{ b.showtime.show_date|date:"d M" }} &bull; {{ b.showtime.show_time|time:"h:i A" }}</td>
+        <td>{{ b.seat_numbers }}</td>
+        <td>
+          <span class="tag {% if b.status == 'CONFIRMED' %}tag-success{% else %}tag-danger{% endif %}">
+            {{ b.get_status_display }}
+          </span>
+        </td>
+        <td><a href="{% url 'bookings:booking_detail' b.pk %}" class="btn btn-secondary btn-sm">View Pass</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Coming Soon -->
+{% if coming_soon %}
+<div class="section-head">
+  <div>
+    <h2 class="section-title">Coming Soon</h2>
+    <p class="section-sub">Upcoming theatrical releases on CineVerse.</p>
+  </div>
+</div>
+<div class="movie-grid">
+  {% for movie in coming_soon %}
+    {% include 'partials/_movie_card.html' with movie=movie %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

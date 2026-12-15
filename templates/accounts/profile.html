@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — CineVerse{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Account Profile</h1>
+    <p class="section-sub">Manage your personal details and cinema preferences.</p>
+  </div>
+  <span class="role-chip {% if is_admin_user %}is-admin{% endif %}" style="font-size: 0.85rem; padding: 0.35rem 0.8rem;">
+    Role: {{ user_role_label }}
+  </span>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Username</span>
+    <span class="kpi-value" style="font-size: 1.4rem;">{{ user.username }}</span>
+    <span class="kpi-sub">Member since {{ user.date_joined|date:"M Y" }}</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Total Bookings</span>
+    <span class="kpi-value">{{ user_bookings_count }}</span>
+    <span class="kpi-sub">All-time ticket orders</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Confirmed Passes</span>
+    <span class="kpi-value" style="color: var(--emerald);">{{ confirmed_count }}</span>
+    <span class="kpi-sub"><a href="{% url 'bookings:my_bookings' %}" style="color: var(--accent);">View My Bookings &rarr;</a></span>
+  </div>
+</div>
+
+<div class="card" style="max-width: 640px;">
+  <h2 style="margin-bottom: 1.1rem;">Edit Profile Information</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+        {{ form.first_name }}
+        {% for err in form.first_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+        {{ form.last_name }}
+        {% for err in form.last_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      {{ form.email }}
+      {% for err in form.email.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-group">
+        <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+        {{ form.phone }}
+        {% for err in form.phone.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="{{ form.preferred_city.id_for_label }}">{{ form.preferred_city.label }}</label>
+        {{ form.preferred_city }}
+        {% for err in form.preferred_city.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+  </form>
+</div>
+{% endblock %}

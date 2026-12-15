@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Select Seats — {{ showtime.movie.title }} | CineVerse{% endblock %}
+
+{% block content %}
+<div class="section-head" style="margin-top: 1.5rem;">
+  <div>
+    <h1 class="section-title">{{ showtime.movie.title }}</h1>
+    <p class="section-sub">
+      {{ showtime.theater.name }} ({{ showtime.theater.screen_name }} &bull; {{ showtime.theater.screen_type }})
+      &mdash; {{ showtime.show_date|date:"D, d M Y" }} at {{ showtime.show_time|time:"h:i A" }}
+    </p>
+  </div>
+  <div style="display: flex; gap: 0.5rem; align-items: center;">
+    <span class="tag tag-gold">&#8377;{{ showtime.ticket_price }} / seat</span>
+    <span class="tag tag-success">{{ available_count }} available</span>
+  </div>
+</div>
+
+<div class="booking-layout">
+  <!-- Interactive Cinema Hall Seat Map -->
+  <div class="cinema-hall" data-seat-picker data-ticket-price="{{ showtime.ticket_price }}">
+    <div class="screen-curve"></div>
+    <div class="screen-label">All Eyes This Way &bull; Cinema Screen</div>
+
+    <div class="seat-grid">
+      {% for row in seat_rows %}
+        <div class="seat-row">
+          <span class="row-label">{{ row.label }}</span>
+          {% for seat in row.seats %}
+            {% if seat.col == 6 %}
+              <span class="aisle-gap" aria-hidden="true"></span>
+            {% endif %}
+            <button
+              type="button"
+              class="seat-btn {% if seat.is_booked %}booked{% elif seat.is_selected %}selected{% endif %}"
+              data-seat="{{ seat.code }}"
+              {% if seat.is_booked %}disabled title="Seat {{ seat.code }} is already booked"{% else %}title="Select seat {{ seat.code }}"{% endif %}
+            >
+              {{ seat.code }}
+            </button>
+          {% endfor %}
+          <span class="row-label">{{ row.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="seat-legend">
+      <span class="legend-item"><span class="legend-dot avail"></span> Available</span>
+      <span class="legend-item"><span class="legend-dot sel"></span> Selected</span>
+      <span class="legend-item"><span class="legend-dot sold"></span> Booked</span>
+    </div>
+  </div>
+
+  <!-- Checkout / Booking Form -->
+  <div class="card">
+    <h2 style="margin-bottom: 0.35rem;">Booking Summary</h2>
+    <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+      Click one or more available seats on the map, then confirm your booking below.
+    </p>
+
+    <div style="background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 1.25rem;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+        <span style="color: var(--text-secondary);">Selected Seats</span>
+        <strong id="summary-seats">None selected</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.45rem;">
+        <span style="color: var(--text-secondary);">Tickets</span>
+        <strong id="summary-count">0</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between; padding-top: 0.55rem; border-top: 1px solid var(--border); font-size: 1.08rem;">
+        <span>Total Payable</span>
+        <strong id="summary-total" style="color: var(--emerald);">&#8377;0.00</strong>
+      </div>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1rem;">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
+        Confirm &amp; Generate E-Ticket
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

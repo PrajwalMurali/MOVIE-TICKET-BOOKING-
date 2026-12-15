@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Manage Showtimes — CineVerse Admin{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Scheduled Showtimes</h1>
+    <p class="section-sub">Manage movie screening slots, ticket pricing, and live seat occupancy.</p>
+  </div>
+  <div style="display: flex; gap: 0.6rem;">
+    <a href="{% url 'movies:showtime_create' %}" class="btn btn-primary">+ Schedule Showtime</a>
+    <a href="{% url 'movies:admin_dashboard' %}" class="btn btn-secondary">Back to Admin</a>
+  </div>
+</div>
+
+<section class="filter-panel">
+  <form method="get" class="filter-grid" style="grid-template-columns: 1fr 1fr auto;">
+    <div>
+      <label class="form-label" for="movie">Movie</label>
+      <select id="movie" name="movie" class="form-input">
+        <option value="">All Movies</option>
+        {% for m in movies %}
+          <option value="{{ m.pk }}" {% if selected_movie == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="city">City</label>
+      <select id="city" name="city" class="form-input">
+        <option value="">All Cities</option>
+        {% for c in cities %}
+          <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'movies:showtime_list' %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Movie</th>
+        <th>Theater</th>
+        <th>Date &amp; Time</th>
+        <th>Price</th>
+        <th>Seats Left</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for st in showtimes %}
+      <tr>
+        <td><strong>{{ st.movie.title }}</strong></td>
+        <td>{{ st.theater.name }} ({{ st.theater.city }})</td>
+        <td>{{ st.show_date|date:"D, d M Y" }} &bull; {{ st.show_time|time:"h:i A" }}</td>
+        <td>&#8377;{{ st.ticket_price }}</td>
+        <td>{{ st.available_seats_count }} / {{ st.total_seats }}</td>
+        <td>
+          {% if st.is_active %}
+            <span class="tag tag-success">Open</span>
+          {% else %}
+            <span class="tag tag-danger">Closed</span>
+          {% endif %}
+        </td>
+        <td class="actions-cell">
+          <a href="{% url 'bookings:select_seats' st.pk %}" class="btn btn-secondary btn-sm">Seat Map</a>
+          <a href="{% url 'movies:showtime_update' st.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'movies:showtime_delete' st.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No showtimes scheduled.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

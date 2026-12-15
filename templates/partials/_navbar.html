@@ -1,0 +1,37 @@
+<header class="navbar">
+  <div class="container nav-inner">
+    <a href="{% url 'movies:home' %}" class="brand">
+      <span class="brand-mark">CV</span>
+      <span class="brand-name">Cine<span>Verse</span></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="{% url 'movies:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+      <a href="{% url 'movies:movie_list' %}" class="nav-link {% if request.resolver_match.url_name == 'movie_list' %}active{% endif %}">Movies</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'bookings:my_bookings' %}" class="nav-link {% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}">My Bookings</a>
+        <a href="{% url 'accounts:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Profile</a>
+      {% endif %}
+      {% if is_admin_user %}
+        <a href="{% url 'movies:admin_dashboard' %}" class="nav-link admin-pill">Admin Panel</a>
+        <a href="{% url 'movies:theater_list' %}" class="nav-link">Theaters</a>
+        <a href="{% url 'movies:showtime_list' %}" class="nav-link">Showtimes</a>
+        <a href="{% url 'bookings:admin_booking_list' %}" class="nav-link">All Bookings</a>
+      {% endif %}
+    </nav>
+
+    <div class="nav-actions">
+      {% if user.is_authenticated %}
+        <span class="role-chip {% if is_admin_user %}is-admin{% endif %}">{{ user_role_label }}</span>
+        <span style="font-size: 0.88rem; color: var(--text-secondary);">{{ user.username }}</span>
+        <form action="{% url 'accounts:logout' %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Sign In</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>

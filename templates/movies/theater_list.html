@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Manage Theaters — CineVerse Admin{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">Theaters &amp; Screens</h1>
+    <p class="section-sub">Configure partner cinemas, formats, and hall seating capacities.</p>
+  </div>
+  <div style="display: flex; gap: 0.6rem;">
+    <a href="{% url 'movies:theater_create' %}" class="btn btn-primary">+ Add Theater</a>
+    <a href="{% url 'movies:admin_dashboard' %}" class="btn btn-secondary">Back to Admin</a>
+  </div>
+</div>
+
+<section class="filter-panel">
+  <form method="get" style="display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap;">
+    <div style="min-width: 200px;">
+      <label class="form-label" for="city">Filter by City</label>
+      <select id="city" name="city" class="form-input">
+        <option value="">All Cities</option>
+        {% for c in cities %}
+          <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'movies:theater_list' %}" class="btn btn-secondary">Reset</a>
+  </form>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Theater</th>
+        <th>City &amp; Location</th>
+        <th>Screen</th>
+        <th>Format</th>
+        <th>Layout &amp; Capacity</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in theaters %}
+      <tr>
+        <td><strong>{{ t.name }}</strong></td>
+        <td>{{ t.city }} &mdash; {{ t.location }}</td>
+        <td>{{ t.screen_name }}</td>
+        <td><span class="tag tag-gold">{{ t.screen_type }}</span></td>
+        <td>{{ t.total_rows }} rows &times; {{ t.seats_per_row }} ({{ t.capacity }} seats)</td>
+        <td class="actions-cell">
+          <a href="{% url 'movies:theater_update' t.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'movies:theater_delete' t.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No theaters found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

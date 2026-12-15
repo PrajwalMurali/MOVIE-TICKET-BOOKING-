@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Delete — CineVerse{% endblock %}
+
+{% block content %}
+<div class="form-wrap" style="max-width: 520px;">
+  <div class="card" style="text-align: center;">
+    <h1 style="color: #fca5a5;">Delete {{ object_type }}?</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Are you sure you want to permanently delete <strong>{{ object }}</strong>?
+      This action cannot be undone.
+    </p>
+    <form method="post" style="display: flex; gap: 0.75rem; justify-content: center;">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, Delete Permanently</button>
+      <a href="{% url cancel_url %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — CineVerse{% endblock %}
+
+{% block content %}
+<div class="form-wrap" style="max-width: 460px;">
+  <div class="card">
+    <h1 style="margin-bottom: 0.35rem;">Welcome Back</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Sign in to book movie tickets, select seats, and manage your passes.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1rem;">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for err in field.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+        Sign In
+      </button>
+    </form>
+
+    <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 1.3rem; margin-bottom: 0;">
+      New to CineVerse?
+      <a href="{% url 'accounts:register' %}" style="color: var(--accent); font-weight: 600;">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

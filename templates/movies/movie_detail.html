@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.title }} — CineVerse{% endblock %}
+
+{% block content %}
+<section class="hero" style="min-height: 360px;">
+  {% if movie.backdrop_url %}
+    <div class="hero-bg" style="background-image: url('{{ movie.backdrop_url }}');"></div>
+  {% elif movie.poster_url %}
+    <div class="hero-bg" style="background-image: url('{{ movie.poster_url }}');"></div>
+  {% endif %}
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div>
+      <span class="hero-badge">
+        {% if movie.is_now_showing %}Now Showing{% else %}Coming Soon{% endif %}
+      </span>
+      <h1 class="hero-title">{{ movie.title }}</h1>
+      <div class="hero-meta">
+        <span style="color: var(--gold); font-weight: 700;">&#9733; {{ movie.rating }}/10</span>
+        <span>&bull;</span>
+        <span>{{ movie.genre }}</span>
+        <span>&bull;</span>
+        <span>{{ movie.language }}</span>
+        <span>&bull;</span>
+        <span>{{ movie.formatted_duration }}</span>
+        <span class="tag">{{ movie.certification }}</span>
+        <span>&bull; Released {{ movie.release_date|date:"d M Y" }}</span>
+      </div>
+      <p class="hero-synopsis">{{ movie.synopsis }}</p>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        <strong style="color: var(--text-primary);">Director:</strong> {{ movie.director }}
+        &nbsp;&bull;&nbsp;
+        <strong style="color: var(--text-primary);">Cast:</strong> {{ movie.cast }}
+      </p>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <a href="#showtimes" class="btn btn-primary">Choose Showtime</a>
+        {% if movie.trailer_url %}
+          <a href="{{ movie.trailer_url }}" target="_blank" rel="noopener" class="btn btn-secondary">Watch Trailer</a>
+        {% endif %}
+        {% if is_admin_user %}
+          <a href="{% url 'movies:movie_update' movie.pk %}" class="btn btn-outline">Edit Movie</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-poster">
+      {% if movie.poster_url %}
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+      {% else %}
+        <div class="poster-fallback">{{ movie.title }}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Showtimes Section -->
+<div id="showtimes" class="section-head">
+  <div>
+    <h2 class="section-title">Select Theater &amp; Showtime</h2>
+    <p class="section-sub">Filter by city or date, then click a showtime to pick your seats.</p>
+  </div>
+</div>
+
+<section class="filter-panel">
+  <form method="get" class="filter-grid" style="grid-template-columns: 1fr 1fr auto;">
+    <div>
+      <label class="form-label" for="city-filter">City</label>
+      <select id="city-filter" name="city" class="form-input">
+        <option value="">All Cities</option>
+        {% for c in available_cities %}
+          <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="date-filter">Show Date</label>
+      <select id="date-filter" name="date" class="form-input">
+        <option value="">All Dates</option>
+        {% for d in available_dates %}
+          <option value="{{ d|date:'Y-m-d' }}" {% if selected_date == d|date:'Y-m-d' %}selected{% endif %}>
+            {{ d|date:"D, d M Y" }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="{% url 'movies:movie_detail' movie.slug %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+{% if grouped_showtimes %}
+  {% for theater, showtimes in grouped_showtimes.items %}
+    <div class="theater-block">
+      <div class="theater-header">
+        <div>
+          <h3 style="margin-bottom: 0.2rem;">{{ theater.name }} &mdash; {{ theater.screen_name }}</h3>
+          <p style="margin: 0; color: var(--text-secondary); font-size: 0.88rem;">
+            {{ theater.location }}, {{ theater.city }}
+          </p>
+        </div>
+        <span class="tag tag-gold">{{ theater.screen_type }}</span>
+      </div>
+
+      <div class="showtime-pills">
+        {% for st in showtimes %}
+          <a href="{% url 'bookings:select_seats' st.pk %}" class="showtime-pill">
+            <span class="time">{{ st.show_time|time:"h:i A" }}</span>
+            <span class="meta">{{ st.show_date|date:"D, d M" }} &bull; &#8377;{{ st.ticket_price }}</span>
+            <span class="meta">{{ st.available_seats_count }} seats left</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <h3>No showtimes scheduled yet</h3>
+    <p>Check back soon or try resetting the city/date filter.</p>
+    {% if is_admin_user %}
+      <a href="{% url 'movies:showtime_create' %}" class="btn btn-primary btn-sm">+ Schedule Showtime</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

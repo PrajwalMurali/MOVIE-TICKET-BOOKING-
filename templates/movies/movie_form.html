@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} — CineVerse Admin{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <div class="card">
+    <h1 style="margin-bottom: 0.3rem;">{{ page_title }}</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Enter the movie metadata below. All required fields are validated automatically.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1rem;">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+        {{ form.title }}
+        {% for err in form.title.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.genre.id_for_label }}">{{ form.genre.label }}</label>
+          {{ form.genre }}
+          {% for err in form.genre.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.language.id_for_label }}">{{ form.language.label }}</label>
+          {{ form.language }}
+          {% for err in form.language.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.duration_mins.id_for_label }}">{{ form.duration_mins.label }}</label>
+          {{ form.duration_mins }}
+          {% for err in form.duration_mins.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.certification.id_for_label }}">{{ form.certification.label }}</label>
+          {{ form.certification }}
+          {% for err in form.certification.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.rating.id_for_label }}">{{ form.rating.label }}</label>
+          {{ form.rating }}
+          {% for err in form.rating.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.release_date.id_for_label }}">{{ form.release_date.label }}</label>
+          {{ form.release_date }}
+          {% for err in form.release_date.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.director.id_for_label }}">{{ form.director.label }}</label>
+          {{ form.director }}
+          {% for err in form.director.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.cast.id_for_label }}">{{ form.cast.label }}</label>
+          {{ form.cast }}
+          {% for err in form.cast.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.synopsis.id_for_label }}">{{ form.synopsis.label }}</label>
+        {{ form.synopsis }}
+        {% for err in form.synopsis.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="{{ form.poster_url.id_for_label }}">{{ form.poster_url.label }}</label>
+        {{ form.poster_url }}
+        {% for err in form.poster_url.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.backdrop_url.id_for_label }}">{{ form.backdrop_url.label }}</label>
+          {{ form.backdrop_url }}
+          {% for err in form.backdrop_url.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.trailer_url.id_for_label }}">{{ form.trailer_url.label }}</label>
+          {{ form.trailer_url }}
+          {% for err in form.trailer_url.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2" style="margin: 1rem 0 1.4rem;">
+        <label class="checkbox-row">
+          {{ form.is_now_showing }}
+          <span>{{ form.is_now_showing.label }}</span>
+        </label>
+        <label class="checkbox-row">
+          {{ form.is_featured }}
+          <span>{{ form.is_featured.label }}</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a href="{% url 'movies:admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

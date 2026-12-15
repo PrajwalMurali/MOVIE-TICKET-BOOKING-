@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — CineVerse{% endblock %}
+
+{% block content %}
+<div class="form-wrap" style="max-width: 560px;">
+  <div class="card">
+    <h1 style="margin-bottom: 0.35rem;">Create Your Account</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+      Join CineVerse to reserve seats instantly and access digital e-tickets.
+    </p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1rem;">
+          {{ form.non_field_errors|striptags }}
+        </div>
+      {% endif %}
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+          {% for err in form.first_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% for err in form.last_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% for err in form.username.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% for err in form.email.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+          {{ form.phone }}
+          {% for err in form.phone.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.preferred_city.id_for_label }}">{{ form.preferred_city.label }}</label>
+          {{ form.preferred_city }}
+          {% for err in form.preferred_city.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% for err in form.password1.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% for err in form.password2.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
+        Create Account
+      </button>
+    </form>
+
+    <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem; margin-top: 1.3rem; margin-bottom: 0;">
+      Already have an account?
+      <a href="{% url 'accounts:login' %}" style="color: var(--accent); font-weight: 600;">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

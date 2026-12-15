@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}All Bookings — CineVerse Admin{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div>
+    <h1 class="section-title">All Customer Bookings</h1>
+    <p class="section-sub">Admin overview of every reservation across CineVerse.</p>
+  </div>
+  <a href="{% url 'movies:admin_dashboard' %}" class="btn btn-secondary">Back to Admin</a>
+</div>
+
+<section class="filter-panel">
+  <form method="get" class="filter-grid" style="grid-template-columns: 2fr 1fr auto;">
+    <div>
+      <label class="form-label" for="q">Search</label>
+      <input id="q" type="text" name="q" value="{{ q }}" class="form-input" placeholder="Code, username, customer name, or movie...">
+    </div>
+    <div>
+      <label class="form-label" for="status">Status</label>
+      <select id="status" name="status" class="form-input">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'bookings:admin_booking_list' %}" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>User / Holder</th>
+        <th>Movie &amp; Showtime</th>
+        <th>Seats</th>
+        <th>Amount</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td><strong>{{ b.booking_code }}</strong></td>
+        <td>
+          {{ b.customer_name }}<br>
+          <small style="color: var(--text-muted);">@{{ b.user.username }}</small>
+        </td>
+        <td>
+          <strong>{{ b.showtime.movie.title }}</strong><br>
+          <small style="color: var(--text-muted);">{{ b.showtime.theater.name }} &bull; {{ b.showtime.show_date|date:"d M" }} {{ b.showtime.show_time|time:"h:i A" }}</small>
+        </td>
+        <td><span class="tag">{{ b.seat_numbers }}</span></td>
+        <td>&#8377;{{ b.total_amount }}</td>
+        <td>
+          <span class="tag {% if b.status == 'CONFIRMED' %}tag-success{% else %}tag-danger{% endif %}">
+            {{ b.get_status_display }}
+          </span>
+        </td>
+        <td class="actions-cell">
+          <a href="{% url 'bookings:booking_detail' b.pk %}" class="btn btn-secondary btn-sm">Pass</a>
+          <a href="{% url 'bookings:booking_update' b.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'bookings:booking_delete' b.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">No bookings match the criteria.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
