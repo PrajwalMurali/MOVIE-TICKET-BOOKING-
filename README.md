@@ -70,4 +70,10 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## 6. Individual Modification Note
 
-*(To be updated with the specific modification assigned by the examiner during the practical examination.)*
+- **Cinemas & Venues Directory + Local Location-Based API (`/api/cinemas/nearby/`) & Interactive Map:**
+  - Added `latitude` and `longitude` fields to the `Theater` model (`movies/migrations/0002_theater_latitude_theater_longitude.py`) with automatic city-coordinate defaults.
+  - Built a server-side JSON endpoint (`/api/cinemas/nearby/?lat=<lat>&lng=<lng>`) using the Haversine formula to compute distances (in km) and sort cinemas nearest-first.
+  - Integrated an interactive Leaflet + Esri World Street Map on `/cinemas/` with browser Geolocation (`Use My Location`), quick city-center fallback, live distance badges, per-cinema `View on Map` focus, and turn-by-turn Google Maps `Directions` links.
+- **Single-Admin Cinema Management & Streamlined Multi-User Registration:**
+  - Restricted Add/Delete Cinema operations strictly to the single `Admin` role (`@admin_required`, returning HTTP 403 for non-admin users).
+  - Simplified user registration (`/accounts/register/`) to Name, Email, Phone Number, and Password, automatically deriving the username from the user's Name and supporting login by Name, Username, or Email.
