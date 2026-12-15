@@ -5,6 +5,7 @@ Roll No: 46 | Registration No: 2648046
 
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -85,7 +86,7 @@ WSGI_APPLICATION = 'cineverse.wsgi.application'
 # db.sqlite3 into /tmp/db.sqlite3 on cold start to enable full read/write CRUD.
 LOCAL_DB_PATH = BASE_DIR / 'db.sqlite3'
 if IS_VERCEL:
-    TMP_DB_PATH = Path('/tmp/db.sqlite3')
+    TMP_DB_PATH = Path(tempfile.gettempdir()) / 'cineverse_db.sqlite3'
     if not TMP_DB_PATH.exists() and LOCAL_DB_PATH.exists():
         shutil.copy2(LOCAL_DB_PATH, TMP_DB_PATH)
     DB_PATH = TMP_DB_PATH
