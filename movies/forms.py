@@ -66,13 +66,25 @@ class MovieForm(forms.ModelForm):
 class TheaterForm(forms.ModelForm):
     class Meta:
         model = Theater
-        fields = ['name', 'city', 'location', 'screen_name', 'screen_type', 'total_rows', 'seats_per_row']
+        fields = [
+            'name',
+            'city',
+            'location',
+            'screen_name',
+            'screen_type',
+            'total_rows',
+            'seats_per_row',
+            'latitude',
+            'longitude',
+        ]
         labels = {
             'name': 'Theater / Cinema Name',
             'screen_name': 'Screen Label',
             'screen_type': 'Audio / Projection Format',
             'total_rows': 'Number of Rows (3–10)',
             'seats_per_row': 'Seats per Row (4–14)',
+            'latitude': 'Latitude (Optional — auto-filled by city)',
+            'longitude': 'Longitude (Optional — auto-filled by city)',
         }
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'e.g. PVR Forum Koramangala'}),
@@ -82,6 +94,8 @@ class TheaterForm(forms.ModelForm):
             'screen_type': forms.Select(attrs={'class': 'form-input'}),
             'total_rows': forms.NumberInput(attrs={'class': 'form-input', 'min': 3, 'max': 10}),
             'seats_per_row': forms.NumberInput(attrs={'class': 'form-input', 'min': 4, 'max': 14}),
+            'latitude': forms.NumberInput(attrs={'class': 'form-input', 'step': 'any', 'placeholder': 'e.g. 12.9352'}),
+            'longitude': forms.NumberInput(attrs={'class': 'form-input', 'step': 'any', 'placeholder': 'e.g. 77.6110'}),
         }
 
 

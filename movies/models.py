@@ -112,10 +112,41 @@ class Theater(models.Model):
         default=10,
         validators=[MinValueValidator(4), MaxValueValidator(14)],
     )
+    latitude = models.FloatField(
+        null=True,
+        blank=True,
+        help_text='Optional latitude (auto-filled by city if left blank)',
+    )
+    longitude = models.FloatField(
+        null=True,
+        blank=True,
+        help_text='Optional longitude (auto-filled by city if left blank)',
+    )
+
+    CITY_COORDS = {
+        'Bengaluru': (12.9716, 77.5946),
+        'Mumbai': (19.0760, 72.8777),
+        'New Delhi': (28.6139, 77.2090),
+        'Hyderabad': (17.3850, 78.4867),
+        'Chennai': (13.0827, 80.2707),
+    }
 
     class Meta:
         ordering = ['city', 'name', 'screen_name']
         unique_together = ('name', 'city', 'screen_name')
+
+    def save(self, *args, **kwargs):
+        if self.latitude is None or self.longitude is None:
+            default_lat, default_lng = self.CITY_COORDS.get(self.city, (12.9716, 77.5946))
+            if self.latitude is None:
+                self.latitude = default_lat
+            if self.longitude is None:
+                self.longitude = default_lng
+        super().save(*args, **kwargs)
+
+    @property
+    def google_maps_url(self):
+        return f'https://www.google.com/maps/dir/?api=1&destination={self.latitude},{self.longitude}'
 
     @property
     def capacity(self):

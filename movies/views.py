@@ -1,11 +1,27 @@
+import json
+import math
 from collections import defaultdict
 from django.contrib import messages
 from django.db.models import Q, Sum
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from accounts.decorators import admin_required
 from bookings.models import Booking
 from .forms import MovieForm, ShowtimeForm, TheaterForm
 from .models import Movie, Showtime, Theater
+
+
+def _haversine_km(lat1, lon1, lat2, lon2):
+    r = 6371.0
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(math.radians(lat1))
+        * math.cos(math.radians(lat2))
+        * math.sin(dlon / 2) ** 2
+    )
+    return round(2 * r * math.asin(math.sqrt(a)), 2)
 
 
 def home_view(request):
@@ -128,6 +144,7 @@ def cinema_list_view(request):
         theaters = theaters.filter(screen_type=screen_type)
 
     cinema_cards = []
+    map_markers = []
     for t in theaters:
         active_showtimes = [st for st in t.showtimes.all() if st.is_active]
         movies_map = {}
@@ -140,18 +157,92 @@ def cinema_list_view(request):
                 'showtime_count': len(active_showtimes),
             }
         )
+        map_markers.append(
+            {
+                'id': t.pk,
+                'name': t.name,
+                'screen_name': t.screen_name,
+                'screen_type': t.screen_type,
+                'city': t.city,
+                'location': t.location,
+                'lat': t.latitude,
+                'lng': t.longitude,
+                'movies_count': len(movies_map),
+                'maps_url': t.google_maps_url,
+            }
+        )
 
     return render(
         request,
         'movies/cinema_list.html',
         {
             'cinema_cards': cinema_cards,
+            'cinemas_json': json.dumps(map_markers),
+            'city_coords_json': json.dumps(Theater.CITY_COORDS),
             'q': q,
             'selected_city': city,
             'selected_screen_type': screen_type,
             'cities': [c[0] for c in Theater.CITY_CHOICES],
             'screen_types': [s[0] for s in Theater.SCREEN_TYPES],
         },
+    )
+
+
+def nearby_cinemas_api(request):
+    """
+    Local Location-Based API:
+    GET /api/cinemas/nearby/?lat=12.9716&lng=77.5946
+    Computes Haversine distance in km to every cinema and returns nearest-first JSON.
+    """
+    lat_raw = request.GET.get('lat')
+    lng_raw = request.GET.get('lng')
+    city = request.GET.get('city', '').strip()
+
+    user_lat = user_lng = None
+    if lat_raw is not None and lng_raw is not None:
+        try:
+            user_lat = float(lat_raw)
+            user_lng = float(lng_raw)
+        except ValueError:
+            return JsonResponse({'error': 'Invalid lat/lng coordinates.'}, status=400)
+
+    theaters = Theater.objects.prefetch_related('showtimes__movie').all()
+    if city:
+        theaters = theaters.filter(city=city)
+
+    results = []
+    for t in theaters:
+        active_movies = {st.movie.title for st in t.showtimes.all() if st.is_active}
+        dist = (
+            _haversine_km(user_lat, user_lng, t.latitude, t.longitude)
+            if (user_lat is not None and user_lng is not None and t.latitude is not None and t.longitude is not None)
+            else None
+        )
+        results.append(
+            {
+                'id': t.pk,
+                'name': t.name,
+                'screen_name': t.screen_name,
+                'screen_type': t.screen_type,
+                'city': t.city,
+                'location': t.location,
+                'latitude': t.latitude,
+                'longitude': t.longitude,
+                'distance_km': dist,
+                'active_movies': sorted(active_movies),
+                'maps_url': t.google_maps_url,
+            }
+        )
+
+    if user_lat is not None and user_lng is not None:
+        results.sort(key=lambda item: item['distance_km'] if item['distance_km'] is not None else 999999)
+
+    return JsonResponse(
+        {
+            'user_location': {'lat': user_lat, 'lng': user_lng} if user_lat is not None else None,
+            'count': len(results),
+            'cinemas': results,
+        }
     )
 
 

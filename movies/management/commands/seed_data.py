@@ -206,6 +206,8 @@ class Command(BaseCommand):
                 'screen_type': 'IMAX',
                 'total_rows': 6,
                 'seats_per_row': 10,
+                'latitude': 13.0110,
+                'longitude': 77.5550,
             },
             {
                 'name': 'INOX Forum Rex Walk',
@@ -215,6 +217,8 @@ class Command(BaseCommand):
                 'screen_type': 'Dolby Atmos',
                 'total_rows': 6,
                 'seats_per_row': 10,
+                'latitude': 12.9752,
+                'longitude': 77.6068,
             },
             {
                 'name': 'Cinepolis Phoenix Palladium',
@@ -224,6 +228,8 @@ class Command(BaseCommand):
                 'screen_type': '4DX',
                 'total_rows': 5,
                 'seats_per_row': 10,
+                'latitude': 18.9949,
+                'longitude': 72.8258,
             },
             {
                 'name': 'PVR Director\'s Cut Ambience',
@@ -233,6 +239,8 @@ class Command(BaseCommand):
                 'screen_type': 'Dolby Atmos',
                 'total_rows': 5,
                 'seats_per_row': 8,
+                'latitude': 28.5403,
+                'longitude': 77.1553,
             },
             {
                 'name': 'AMB Cinemas Gachibowli',
@@ -242,6 +250,8 @@ class Command(BaseCommand):
                 'screen_type': 'IMAX',
                 'total_rows': 6,
                 'seats_per_row': 10,
+                'latitude': 17.4589,
+                'longitude': 78.3637,
             },
         ]
 

@@ -994,6 +994,17 @@ footer {
   color: var(--text-secondary);
 }
 
+/* Cinemas Interactive Map */
+.cinemas-map-box {
+  width: 100%;
+  height: 340px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  background: #0e1525;
+  z-index: 1;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .hero-content {

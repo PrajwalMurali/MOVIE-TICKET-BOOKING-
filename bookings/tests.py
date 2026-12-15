@@ -205,3 +205,15 @@ class CineVerseFullStackTests(TestCase):
         del_res = self.client.post(reverse('movies:theater_delete', args=[new_cinema.pk]))
         self.assertEqual(del_res.status_code, 302)
         self.assertFalse(Theater.objects.filter(pk=new_cinema.pk).exists())
+
+    def test_nearby_cinemas_location_api(self):
+        res = self.client.get(
+            reverse('movies:nearby_cinemas_api'),
+            {'lat': '12.9716', 'lng': '77.5946'},
+        )
+        self.assertEqual(res.status_code, 200)
+        payload = res.json()
+        self.assertEqual(payload['count'], 1)
+        self.assertEqual(payload['cinemas'][0]['name'], 'PVR Test')
+        self.assertIsNotNone(payload['cinemas'][0]['distance_km'])
+        self.assertIn('google.com/maps/dir', payload['cinemas'][0]['maps_url'])
