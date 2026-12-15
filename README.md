@@ -64,7 +64,7 @@ Open `http://127.0.0.1:8000/` in your browser.
 
 ## 5. Live Deployment
 
-- **Public URL:** *(Deploying to Vercel — will be updated immediately upon deployment)*
+- **Public URL:** https://movie-ticket-booking-self.vercel.app/
 
 ---
 
