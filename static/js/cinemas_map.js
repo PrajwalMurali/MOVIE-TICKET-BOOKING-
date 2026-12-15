@@ -18,10 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const map = L.map('cinemas-map', { scrollWheelZoom: false }).setView(defaultCenter, 5);
 
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxZoom: 20,
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri &mdash; OpenStreetMap contributors',
   }).addTo(map);
 
   const markerById = {};
