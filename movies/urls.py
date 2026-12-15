@@ -6,6 +6,7 @@ app_name = 'movies'
 urlpatterns = [
     path('', views.home_view, name='home'),
     path('movies/', views.movie_list_view, name='movie_list'),
+    path('cinemas/', views.cinema_list_view, name='cinema_list'),
     path('movies/manage/', views.admin_dashboard_view, name='admin_dashboard'),
     path('movies/manage/add/', views.movie_create_view, name='movie_create'),
     path('movies/manage/<int:pk>/edit/', views.movie_update_view, name='movie_update'),

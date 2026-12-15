@@ -58,6 +58,7 @@ def movie_list_view(request):
     language = request.GET.get('language', '').strip()
     certification = request.GET.get('certification', '').strip()
     city = request.GET.get('city', '').strip()
+    theater_id = request.GET.get('theater', '').strip()
     status = request.GET.get('status', '').strip()
     sort = request.GET.get('sort', 'featured').strip()
 
@@ -76,6 +77,8 @@ def movie_list_view(request):
         movies = movies.filter(certification=certification)
     if city:
         movies = movies.filter(showtimes__theater__city=city, showtimes__is_active=True).distinct()
+    if theater_id:
+        movies = movies.filter(showtimes__theater_id=theater_id, showtimes__is_active=True).distinct()
     if status == 'now_showing':
         movies = movies.filter(is_now_showing=True)
     elif status == 'coming_soon':
@@ -96,14 +99,60 @@ def movie_list_view(request):
         'selected_language': language,
         'selected_certification': certification,
         'selected_city': city,
+        'selected_theater': theater_id,
         'selected_status': status,
         'selected_sort': sort,
         'genres': [g[0] for g in Movie.GENRE_CHOICES],
         'languages': [l[0] for l in Movie.LANGUAGE_CHOICES],
         'certifications': Movie.CERTIFICATION_CHOICES,
         'cities': [c[0] for c in Theater.CITY_CHOICES],
+        'theaters': Theater.objects.all(),
     }
     return render(request, 'movies/movie_list.html', context)
+
+
+def cinema_list_view(request):
+    """Public / User-facing Cinemas & Venues directory with live movies per venue."""
+    q = request.GET.get('q', '').strip()
+    city = request.GET.get('city', '').strip()
+    screen_type = request.GET.get('screen_type', '').strip()
+
+    theaters = Theater.objects.prefetch_related('showtimes__movie').all()
+    if q:
+        theaters = theaters.filter(
+            Q(name__icontains=q) | Q(location__icontains=q) | Q(city__icontains=q)
+        )
+    if city:
+        theaters = theaters.filter(city=city)
+    if screen_type:
+        theaters = theaters.filter(screen_type=screen_type)
+
+    cinema_cards = []
+    for t in theaters:
+        active_showtimes = [st for st in t.showtimes.all() if st.is_active]
+        movies_map = {}
+        for st in active_showtimes:
+            movies_map.setdefault(st.movie, []).append(st)
+        cinema_cards.append(
+            {
+                'theater': t,
+                'movies_showtimes': list(movies_map.items()),
+                'showtime_count': len(active_showtimes),
+            }
+        )
+
+    return render(
+        request,
+        'movies/cinema_list.html',
+        {
+            'cinema_cards': cinema_cards,
+            'q': q,
+            'selected_city': city,
+            'selected_screen_type': screen_type,
+            'cities': [c[0] for c in Theater.CITY_CHOICES],
+            'screen_types': [s[0] for s in Theater.SCREEN_TYPES],
+        },
+    )
 
 
 def movie_detail_view(request, slug):

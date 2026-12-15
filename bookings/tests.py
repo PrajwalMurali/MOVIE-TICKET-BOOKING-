@@ -137,3 +137,64 @@ class CineVerseFullStackTests(TestCase):
         res_del = self.client.post(reverse('bookings:booking_delete', args=[booking.pk]))
         self.assertEqual(res_del.status_code, 302)
         self.assertFalse(Booking.objects.filter(pk=booking.pk).exists())
+
+    def test_multi_user_registration_venue_browsing_and_admin_cinema_crud(self):
+        # 1. Multiple people register as regular User accounts
+        for uname, email in [('alice_u', 'alice@test.com'), ('bob_u', 'bob@test.com')]:
+            self.client.logout()
+            res = self.client.post(
+                reverse('accounts:register'),
+                {
+                    'username': uname,
+                    'first_name': uname.title(),
+                    'last_name': 'Viewer',
+                    'email': email,
+                    'phone': '9876543210',
+                    'preferred_city': 'Bengaluru',
+                    'password1': 'CinemaUser123!',
+                    'password2': 'CinemaUser123!',
+                },
+            )
+            self.assertEqual(res.status_code, 302)
+            created_user = User.objects.get(username=uname)
+            self.assertEqual(created_user.profile.role, UserProfile.ROLE_USER)
+            self.assertFalse(created_user.is_staff)
+
+            # Registered user can browse Cinemas & Venues and filter movies by venue
+            cinemas_res = self.client.get(reverse('movies:cinema_list'))
+            self.assertEqual(cinemas_res.status_code, 200)
+            self.assertContains(cinemas_res, 'PVR Test')
+
+            venue_movies_res = self.client.get(
+                reverse('movies:movie_list'), {'theater': self.theater.pk}
+            )
+            self.assertEqual(venue_movies_res.status_code, 200)
+            self.assertContains(venue_movies_res, 'Inception Test')
+
+            # Registered user CANNOT add or delete cinemas (403 Access Denied)
+            self.assertEqual(self.client.get(reverse('movies:theater_create')).status_code, 403)
+            self.assertEqual(
+                self.client.post(reverse('movies:theater_delete', args=[self.theater.pk])).status_code,
+                403,
+            )
+
+        # 2. Single Admin can add a cinema and delete a cinema
+        self.client.login(username='test_admin', password='AdminPass123!')
+        add_res = self.client.post(
+            reverse('movies:theater_create'),
+            {
+                'name': 'IMAX Galaxy Mall',
+                'city': 'Mumbai',
+                'location': 'Bandra West',
+                'screen_name': 'Screen 1',
+                'screen_type': 'IMAX',
+                'total_rows': 6,
+                'seats_per_row': 10,
+            },
+        )
+        self.assertEqual(add_res.status_code, 302)
+        new_cinema = Theater.objects.get(name='IMAX Galaxy Mall')
+
+        del_res = self.client.post(reverse('movies:theater_delete', args=[new_cinema.pk]))
+        self.assertEqual(del_res.status_code, 302)
+        self.assertFalse(Theater.objects.filter(pk=new_cinema.pk).exists())

@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
-{% block title %}Manage Theaters — CineVerse Admin{% endblock %}
+{% block title %}Manage Cinemas — CineVerse Admin{% endblock %}
 
 {% block content %}
 <div class="section-head">
   <div>
-    <h1 class="section-title">Theaters &amp; Screens</h1>
-    <p class="section-sub">Configure partner cinemas, formats, and hall seating capacities.</p>
+    <h1 class="section-title">Manage Cinemas &amp; Venues</h1>
+    <p class="section-sub">Admin-only control to add, edit, or delete cinemas and screen venues.</p>
   </div>
   <div style="display: flex; gap: 0.6rem;">
-    <a href="{% url 'movies:theater_create' %}" class="btn btn-primary">+ Add Theater</a>
+    <a href="{% url 'movies:theater_create' %}" class="btn btn-primary">+ Add Cinema</a>
     <a href="{% url 'movies:admin_dashboard' %}" class="btn btn-secondary">Back to Admin</a>
   </div>
 </div>

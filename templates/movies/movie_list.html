@@ -46,6 +46,17 @@
       </select>
     </div>
     <div>
+      <label class="form-label" for="theater">Cinema / Venue</label>
+      <select id="theater" name="theater" class="form-input">
+        <option value="">All Venues</option>
+        {% for t in theaters %}
+          <option value="{{ t.pk }}" {% if selected_theater == t.pk|stringformat:"s" %}selected{% endif %}>
+            {{ t.name }} ({{ t.city }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
       <label class="form-label" for="status">Status</label>
       <select id="status" name="status" class="form-input">
         <option value="">All Movies</option>

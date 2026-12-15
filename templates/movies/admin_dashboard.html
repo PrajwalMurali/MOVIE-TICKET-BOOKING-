@@ -8,8 +8,9 @@
     <p class="section-sub">Manage movies, theaters, showtimes, and monitor bookings across CineVerse.</p>
   </div>
   <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-    <a href="{% url 'movies:movie_create' %}" class="btn btn-primary">+ Add Movie</a>
-    <a href="{% url 'movies:theater_create' %}" class="btn btn-secondary">+ Add Theater</a>
+    <a href="{% url 'movies:theater_create' %}" class="btn btn-primary">+ Add Cinema</a>
+    <a href="{% url 'movies:theater_list' %}" class="btn btn-secondary">Manage / Delete Cinemas</a>
+    <a href="{% url 'movies:movie_create' %}" class="btn btn-secondary">+ Add Movie</a>
     <a href="{% url 'movies:showtime_create' %}" class="btn btn-secondary">+ Add Showtime</a>
   </div>
 </div>
