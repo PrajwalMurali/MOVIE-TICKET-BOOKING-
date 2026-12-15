@@ -2,11 +2,11 @@
 {% block title %}Create Account — CineVerse{% endblock %}
 
 {% block content %}
-<div class="form-wrap" style="max-width: 560px;">
+<div class="form-wrap" style="max-width: 480px;">
   <div class="card">
     <h1 style="margin-bottom: 0.35rem;">Create Your Account</h1>
     <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
-      Join CineVerse to reserve seats instantly and access digital e-tickets.
+      Quick sign-up — just your name, email, phone number, and a password. Your name automatically becomes your username.
     </p>
 
     <form method="post" novalidate>
@@ -18,60 +18,21 @@
         </div>
       {% endif %}
 
-      <div class="form-grid-2">
+      {% for field in form %}
         <div class="form-group">
-          <label class="form-label" for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
-          {{ form.first_name }}
-          {% for err in form.first_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <div class="form-help">{{ field.help_text }}</div>
+          {% endif %}
+          {% for err in field.errors %}
+            <div class="form-error">{{ err }}</div>
+          {% endfor %}
         </div>
-        <div class="form-group">
-          <label class="form-label" for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
-          {{ form.last_name }}
-          {% for err in form.last_name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-      </div>
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-          {{ form.username }}
-          {% for err in form.username.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
-          {{ form.email }}
-          {% for err in form.email.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-      </div>
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
-          {{ form.phone }}
-          {% for err in form.phone.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="{{ form.preferred_city.id_for_label }}">{{ form.preferred_city.label }}</label>
-          {{ form.preferred_city }}
-          {% for err in form.preferred_city.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-      </div>
-
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label" for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
-          {{ form.password1 }}
-          {% for err in form.password1.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
-          {{ form.password2 }}
-          {% for err in form.password2.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
-        </div>
-      </div>
+      {% endfor %}
 
       <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.4rem;">
-        Create Account
+        Create Account &amp; Sign In
       </button>
     </form>
 

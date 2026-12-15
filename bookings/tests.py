@@ -139,26 +139,33 @@ class CineVerseFullStackTests(TestCase):
         self.assertFalse(Booking.objects.filter(pk=booking.pk).exists())
 
     def test_multi_user_registration_venue_browsing_and_admin_cinema_crud(self):
-        # 1. Multiple people register as regular User accounts
-        for uname, email in [('alice_u', 'alice@test.com'), ('bob_u', 'bob@test.com')]:
+        # 1. Multiple people register with minimal fields (Name, Email, Phone, Password)
+        for full_name, expected_uname, email in [
+            ('Alice', 'Alice', 'alice@test.com'),
+            ('Bob Viewer', 'Bob_Viewer', 'bob@test.com'),
+        ]:
             self.client.logout()
             res = self.client.post(
                 reverse('accounts:register'),
                 {
-                    'username': uname,
-                    'first_name': uname.title(),
-                    'last_name': 'Viewer',
+                    'name': full_name,
                     'email': email,
                     'phone': '9876543210',
-                    'preferred_city': 'Bengaluru',
-                    'password1': 'CinemaUser123!',
-                    'password2': 'CinemaUser123!',
+                    'password': '1234',
                 },
             )
             self.assertEqual(res.status_code, 302)
-            created_user = User.objects.get(username=uname)
+            created_user = User.objects.get(username=expected_uname)
             self.assertEqual(created_user.profile.role, UserProfile.ROLE_USER)
             self.assertFalse(created_user.is_staff)
+
+            # Verify logout & re-login using Name OR Email
+            self.client.post(reverse('accounts:logout'))
+            login_res = self.client.post(
+                reverse('accounts:login'),
+                {'identifier': full_name, 'password': '1234'},
+            )
+            self.assertEqual(login_res.status_code, 302)
 
             # Registered user can browse Cinemas & Venues and filter movies by venue
             cinemas_res = self.client.get(reverse('movies:cinema_list'))

@@ -14,7 +14,10 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
-            messages.success(request, f'Welcome to CineVerse, {user.first_name or user.username}! Your account is ready.')
+            messages.success(
+                request,
+                f'Welcome to CineVerse, {user.first_name or user.username}! Your username is "{user.username}".',
+            )
             return redirect('movies:home')
         messages.error(request, 'Please correct the highlighted errors below.')
     else:
